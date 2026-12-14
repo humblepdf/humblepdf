@@ -7,6 +7,7 @@ import { isDirty, useDocumentStore } from "../state/documentStore";
 import { exportModel, pagesDocument } from "../state/model";
 import { useViewStore } from "../state/viewStore";
 import { errorMessage, strings } from "../i18n";
+import { useNavStore } from "../state/navStore";
 import { clearThumbnails } from "../viewer/thumbCache";
 import { clearPageBitmaps } from "../viewer/pageBitmapCache";
 import { clearSources } from "../viewer/sourceCache";
@@ -164,6 +165,7 @@ export async function newDocument(): Promise<void> {
   if (!(await confirmDiscard("newDocument"))) return;
   useDocumentStore.getState().reset();
   useViewStore.getState().setCurrentPage(0);
+  useNavStore.getState().clear();
   clearThumbnails();
   clearPageBitmaps();
   await clearSources();

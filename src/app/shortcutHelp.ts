@@ -36,9 +36,11 @@ export type HelpAction =
   | "find"
   | "findNext"
   | "findPrevious"
+  | "goBack"
+  | "goForward"
   | "help";
 
-type Probe = { code: string; ctrl?: boolean; shift?: boolean };
+type Probe = { code: string; ctrl?: boolean; shift?: boolean; alt?: boolean };
 
 export type HelpEntry = {
   group: HelpGroup;
@@ -127,6 +129,8 @@ export const HELP: HelpEntry[] = [
   { group: "view", action: "find", keys: ["Ctrl+F"], probes: [[{ code: "KeyF", ctrl: true }, "find"]] },
   { group: "view", action: "findNext", keys: ["F3"], probes: [[{ code: "F3" }, "findNext"]] },
   { group: "view", action: "findPrevious", keys: ["Shift+F3"], probes: [[{ code: "F3", shift: true }, "findPrevious"]] },
+  { group: "view", action: "goBack", keys: ["Alt+←", "@mouseBack"], probes: [[{ code: "ArrowLeft", alt: true }, "goBack"]] },
+  { group: "view", action: "goForward", keys: ["Alt+→", "@mouseForward"], probes: [[{ code: "ArrowRight", alt: true }, "goForward"]] },
   { group: "view", action: "help", keys: ["F1"], probes: [[{ code: "F1" }, "help"]] },
 ];
 

@@ -17,6 +17,9 @@ export const en: Strings = {
     pageNumber: "Page number",
     pageOf: (total: number) => `/ ${total}`,
     language: "Language",
+    back: "Back",
+    forward: "Forward",
+    more: "More",
   },
 
   find: {
@@ -203,7 +206,7 @@ export const en: Strings = {
     title: "Keyboard shortcuts",
     open: "Keyboard shortcuts (F1)",
     groups: { file: "File", edit: "Edit", pages: "Pages", tools: "Tools", text: "While typing text", view: "View" },
-    keys: { doubleClick: "Double-click", ctrlWheel: "Ctrl+mouse wheel" },
+    keys: { doubleClick: "Double-click", mouseBack: "Mouse Back", mouseForward: "Mouse Forward", ctrlWheel: "Ctrl+mouse wheel" },
     actions: {
       addFiles: "Add files",
       newDocument: "New document",
@@ -229,6 +232,8 @@ export const en: Strings = {
       find: "Find in page text",
       findNext: "Next match (Enter in the find field)",
       findPrevious: "Previous match (Shift+Enter in the find field)",
+      goBack: "Go back to where you were (after a link or a page number)",
+      goForward: "Go forward again",
       textNewLine: "New line",
       textCommit: "Commit",
       textCancel: "Cancel",

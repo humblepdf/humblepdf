@@ -7,7 +7,7 @@ describe("shortcut help", () => {
   it("every keyboard row gives the shortcut it describes", () => {
     for (const row of HELP) {
       for (const [p, expected] of row.probes ?? []) {
-        const got = shortcutFor({ code: p.code, ctrlKey: !!p.ctrl, shiftKey: !!p.shift, metaKey: false, altKey: false });
+        const got = shortcutFor({ code: p.code, ctrlKey: !!p.ctrl, shiftKey: !!p.shift, metaKey: false, altKey: !!p.alt });
         expect(got, `${row.action}: ${p.code}`).toEqual(expected);
       }
     }
@@ -17,7 +17,7 @@ describe("shortcut help", () => {
     const shown = new Set(HELP.flatMap((r) => (r.probes ?? []).map(([, a]) => (typeof a === "string" ? a : a.kind))));
     const all: (ShortcutAction extends infer A ? (A extends string ? A : A extends { kind: infer K } ? K : never) : never)[] = [
       "delete", "undo", "redo", "selectAll", "save", "saveAs", "newDocument", "addFiles", "rotateLeft", "rotateRight",
-      "escape", "help", "copy", "paste", "duplicate", "tool", "nudge",
+      "escape", "help", "copy", "paste", "duplicate", "tool", "nudge", "goBack", "goForward",
     ];
     for (const a of all) expect(shown.has(a), a).toBe(true);
   });

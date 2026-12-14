@@ -38,7 +38,7 @@ export async function followLink(link: PageLink, from: number): Promise<void> {
       return;
     case "named": {
       const to = namedTarget(target.action, from, doc.pages.length);
-      if (to !== null) useViewStore.getState().goToPage(to);
+      if (to !== null) useViewStore.getState().jumpToPage(to);
       return;
     }
     case "dest": {
@@ -54,7 +54,7 @@ export async function followLink(link: PageLink, from: number): Promise<void> {
         toast.info(t.missingPage);
         return;
       }
-      useViewStore.getState().goToPage(to, placePoint(place.at, current[to].box));
+      useViewStore.getState().jumpToPage(to, placePoint(place.at, current[to].box));
       return;
     }
   }

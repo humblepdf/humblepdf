@@ -22,6 +22,8 @@ export type ShortcutAction =
   | "find"
   | "findNext"
   | "findPrevious"
+  | "goBack"
+  | "goForward"
   | { kind: "tool"; tool: Tool }
   /** Arrow keys: move the selected object by (dx, dy) pt in screen directions. */
   | { kind: "nudge"; dx: number; dy: number };
@@ -38,8 +40,11 @@ export const NUDGE_LARGE = 10;
 type KeyLike = Pick<KeyboardEvent, "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">;
 
 export function shortcutFor(e: KeyLike): ShortcutAction | null {
-  if (e.altKey) return null;
   const ctrl = e.ctrlKey || e.metaKey;
+  if (e.altKey) {
+    if (ctrl || e.shiftKey) return null;
+    return e.code === "ArrowLeft" ? "goBack" : e.code === "ArrowRight" ? "goForward" : null;
+  }
   if (!ctrl) {
     if (e.code === "Delete" && !e.shiftKey) return "delete";
     if (e.code === "Escape") return "escape";
@@ -90,5 +95,8 @@ export function shortcutsBlocked(target: EventTarget | null): boolean {
   if (document.querySelector("[role=dialog], [role=alertdialog]")) return true;
   const el = target as HTMLElement | null;
   if (!el || !el.closest) return false;
+  // An open menu moves with the arrows and picks by letter itself; once it
+  // is closing, Ctrl+Z right after a menu command has to work.
+  if (el.closest("[role=menu][data-state=open]")) return true;
   return !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable=true]");
 }

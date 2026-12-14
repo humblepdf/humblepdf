@@ -34,11 +34,11 @@ test("tool properties, thumbnail panel and zoom mode are remembered", async ({ p
   expect(w.consoleProblems).toEqual([]);
 });
 
-test("F1 opens the shortcut help; the toolbar opens About", async ({ page }) => {
+test("F1 opens the shortcut help; the toolbar menu opens About", async ({ page }) => {
   const w = watch(page);
   await page.goto("/");
   // The app is mounted (its key handler too) once the toolbar is there.
-  await expect(page.getByTestId("open-help")).toBeVisible();
+  await expect(page.getByTestId("more-menu")).toBeVisible();
   const help = page.getByTestId("help-dialog");
   // A press that lands before the key handler is installed is retried.
   await expect(async () => {
@@ -51,6 +51,7 @@ test("F1 opens the shortcut help; the toolbar opens About", async ({ page }) => 
   await page.keyboard.press("Escape");
   await expect(help).toHaveCount(0);
 
+  await page.getByTestId("more-menu").click();
   await page.getByTestId("open-about").click();
   const about = page.getByTestId("about-dialog");
   await expect(about).toBeVisible();

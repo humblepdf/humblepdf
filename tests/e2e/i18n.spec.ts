@@ -1,7 +1,21 @@
 // M2.5: the UI language follows the system language (ko, en, ja; English otherwise), can be
 // changed from the toolbar, and the choice is remembered (D27).
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { fixtureUrl, waitForIdle, waitForRenders, watch } from "./helpers";
+
+/** The language is picked in the toolbar's "more" menu (M19). */
+async function pickLanguage(page: Page, lang: string) {
+  await page.getByTestId("more-menu").click();
+  await page.getByTestId(`language-${lang}`).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
+
+async function expectLanguage(page: Page, lang: string) {
+  await page.getByTestId("more-menu").click();
+  await expect(page.getByTestId(`language-${lang}`)).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
 
 const cases = [
   { locale: "en-US", lang: "en", empty: "Add a PDF or an image", title: "HumblePDF" },
@@ -19,7 +33,7 @@ for (const c of cases) {
       await expect(page.getByText(c.empty)).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", c.lang);
       await expect(page).toHaveTitle(c.title);
-      await expect(page.getByTestId("language")).toHaveValue(c.lang);
+      await expectLanguage(page, c.lang);
       expect(w.external).toEqual([]);
       expect(w.consoleProblems).toEqual([]);
     });
@@ -40,7 +54,7 @@ test.describe("switching the language", () => {
     await expect(page.getByTestId("undo")).toHaveAttribute("aria-label", "Undo (Ctrl+Z)");
     await page.getByTestId("rotate-right").click();
 
-    await page.getByTestId("language").selectOption("ja");
+    await pickLanguage(page, "ja");
     await expect(thumbs.first()).toHaveText("1 ページ");
     await expect(page.getByTestId("undo")).toHaveAttribute("aria-label", "元に戻す (Ctrl+Z)");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
@@ -62,9 +76,9 @@ test.describe("switching the language", () => {
     // Remembered after a reload, even though the system language is English.
     await page.goto("/");
     await expect(page.getByText("PDF または画像を追加してください")).toBeVisible();
-    await expect(page.getByTestId("language")).toHaveValue("ja");
+    await expectLanguage(page, "ja");
 
-    await page.getByTestId("language").selectOption("ko");
+    await pickLanguage(page, "ko");
     await expect(page.getByText("PDF나 이미지를 추가하세요")).toBeVisible();
 
     expect(w.external).toEqual([]);

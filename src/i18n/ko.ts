@@ -16,6 +16,9 @@ export const ko = {
     pageNumber: "쪽 번호",
     pageOf: (total: number) => `/ ${total}`,
     language: "언어",
+    back: "뒤로",
+    forward: "앞으로",
+    more: "더보기",
   },
 
   find: {
@@ -202,7 +205,7 @@ export const ko = {
     title: "단축키",
     open: "단축키 도움말 (F1)",
     groups: { file: "파일", edit: "편집", pages: "페이지", tools: "도구", text: "텍스트 입력 중", view: "보기" },
-    keys: { doubleClick: "더블클릭", ctrlWheel: "Ctrl+마우스 휠" },
+    keys: { doubleClick: "더블클릭", mouseBack: "마우스 뒤로", mouseForward: "마우스 앞으로", ctrlWheel: "Ctrl+마우스 휠" },
     actions: {
       addFiles: "파일 추가",
       newDocument: "새 문서",
@@ -228,6 +231,8 @@ export const ko = {
       find: "본문에서 찾기",
       findNext: "다음 결과 (찾기 칸에서는 Enter)",
       findPrevious: "이전 결과 (찾기 칸에서는 Shift+Enter)",
+      goBack: "이동하기 전 위치로 돌아가기 (링크, 쪽 번호로 이동한 뒤)",
+      goForward: "돌아오기 전 위치로 다시 가기",
       textNewLine: "줄 바꾸기",
       textCommit: "확정",
       textCancel: "취소",

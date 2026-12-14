@@ -18,6 +18,9 @@ export const ja: Strings = {
     pageNumber: "ページ番号",
     pageOf: (total: number) => `/ ${total}`,
     language: "言語",
+    back: "戻る",
+    forward: "進む",
+    more: "その他",
   },
 
   find: {
@@ -204,7 +207,7 @@ export const ja: Strings = {
     title: "キーボードショートカット",
     open: "キーボードショートカット (F1)",
     groups: { file: "ファイル", edit: "編集", pages: "ページ", tools: "ツール", text: "テキスト入力中", view: "表示" },
-    keys: { doubleClick: "ダブルクリック", ctrlWheel: "Ctrl+マウスホイール" },
+    keys: { doubleClick: "ダブルクリック", mouseBack: "マウスの戻る", mouseForward: "マウスの進む", ctrlWheel: "Ctrl+マウスホイール" },
     actions: {
       addFiles: "ファイルを追加",
       newDocument: "新規ドキュメント",
@@ -230,6 +233,8 @@ export const ja: Strings = {
       find: "本文を検索",
       findNext: "次の結果（検索欄では Enter）",
       findPrevious: "前の結果（検索欄では Shift+Enter）",
+      goBack: "移動前の位置に戻る（リンクやページ番号で移動した後）",
+      goForward: "戻る前の位置にもう一度進む",
       textNewLine: "改行",
       textCommit: "確定",
       textCancel: "キャンセル",

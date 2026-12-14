@@ -1,4 +1,9 @@
+// The toolbar (SPEC 6.2, D54): commands that change the document on the left, moving around
+// in it on the right. It fits a window of half a full-HD screen (960 px).
 import {
+  ArrowLeft,
+  ArrowRight,
+  EllipsisVertical,
   File,
   FilePlus2,
   Image,
@@ -29,10 +34,21 @@ import { exportFlattened, newDocument, save, saveAs } from "../app/save";
 import { printDocument } from "../app/print";
 import { openFind } from "../app/findActions";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useDocumentStore } from "../state/documentStore";
 import { Divider, IconButton } from "./IconButton";
 import { useInfoDialogs } from "../app/dialogs";
+import { navigate, useCanNavigate } from "../state/navStore";
 import { useViewStore } from "../state/viewStore";
 import { LOCALE_NAMES, LOCALES, useLocaleStore, useStrings, type Locale } from "../i18n";
 import { MAX_SCALE, MIN_SCALE } from "../viewer/layout";
@@ -48,15 +64,15 @@ function PageNumberInput() {
   const commit = () => {
     if (draft === null) return;
     const n = Number.parseInt(draft, 10);
-    if (Number.isFinite(n) && total > 0) useViewStore.getState().goToPage(Math.min(Math.max(n, 1), total) - 1);
+    if (Number.isFinite(n) && total > 0) useViewStore.getState().jumpToPage(Math.min(Math.max(n, 1), total) - 1);
     setDraft(null);
   };
 
   return (
-    <div className="flex items-center gap-1.5 text-sm">
+    <div className="flex shrink-0 items-center gap-1.5 text-sm">
       <Input
         aria-label={t.toolbar.pageNumber}
-        className="h-8 w-14 text-center"
+        className="h-8 w-12 px-1 text-center"
         inputMode="numeric"
         value={total ? text : ""}
         disabled={!total}
@@ -67,35 +83,64 @@ function PageNumberInput() {
         onBlur={commit}
         data-testid="page-input"
       />
-      <span className="text-neutral-600 tabular-nums" data-testid="page-total">
+      <span className="whitespace-nowrap text-neutral-600 tabular-nums" data-testid="page-total">
         {t.toolbar.pageOf(total)}
       </span>
     </div>
   );
 }
 
+/** Back and forward through the places left by links and the page number (M19). */
+function NavButtons() {
+  const t = useStrings();
+  const canBack = useCanNavigate("back");
+  const canForward = useCanNavigate("forward");
+  return (
+    <>
+      <IconButton label={`${t.toolbar.back} (Alt+←)`} disabled={!canBack} onClick={() => navigate("back")} testId="nav-back">
+        <ArrowLeft />
+      </IconButton>
+      <IconButton label={`${t.toolbar.forward} (Alt+→)`} disabled={!canForward} onClick={() => navigate("forward")} testId="nav-forward">
+        <ArrowRight />
+      </IconButton>
+    </>
+  );
+}
 
-/** UI language picker (D27). Language names are shown in their own language. */
-function LanguagePicker() {
+/** Seldom used: help, about and the UI language (D27). Language names are in their own language. */
+function MoreMenu() {
   const t = useStrings();
   const locale = useLocaleStore((s) => s.locale);
   return (
-    <label className="flex items-center gap-1 text-sm text-neutral-700">
-      <Languages className="size-4" aria-hidden />
-      <span className="sr-only">{t.toolbar.language}</span>
-      <select
-        className="h-8 rounded-md border border-neutral-300 bg-white px-1.5"
-        value={locale}
-        onChange={(e) => useLocaleStore.getState().setLocale(e.target.value as Locale)}
-        data-testid="language"
-      >
-        {LOCALES.map((l) => (
-          <option key={l} value={l} lang={l}>
-            {LOCALE_NAMES[l]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-sm" aria-label={t.toolbar.more} title={t.toolbar.more} data-testid="more-menu">
+          <EllipsisVertical />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => useInfoDialogs.setState({ help: true })} data-testid="open-help">
+          <CircleHelp />
+          {t.help.open}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => useInfoDialogs.setState({ about: true })} data-testid="open-about">
+          <Info />
+          {t.about.title}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>
+          <Languages aria-hidden />
+          {t.toolbar.language}
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={locale} onValueChange={(l) => useLocaleStore.getState().setLocale(l as Locale)}>
+          {LOCALES.map((l) => (
+            <DropdownMenuRadioItem key={l} value={l} lang={l} data-testid={`language-${l}`}>
+              {LOCALE_NAMES[l]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -122,13 +167,17 @@ export function Toolbar() {
   const view = useViewStore.getState;
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-1 border-b border-neutral-300 bg-white px-2">
+    <header className="flex h-12 shrink-0 items-center gap-0.5 border-b border-neutral-300 bg-white px-2">
+      <IconButton label={t.toolbar.toggleThumbnails} pressed={thumbnailsOpen} onClick={() => view().toggleThumbnails()}>
+        <PanelLeft />
+      </IconButton>
+      <Divider />
       <IconButton label={`${t.toolbar.newDocument} (Ctrl+N)`} onClick={() => void newDocument()} testId="new-document">
         <File />
       </IconButton>
-      <Button variant="ghost" onClick={() => void pickAndAddFiles()} data-testid="add-files">
+      <Button variant="ghost" size="sm" aria-label={t.toolbar.addFiles} title={`${t.toolbar.addFiles} (Ctrl+O)`} onClick={() => void pickAndAddFiles()} data-testid="add-files">
         <FilePlus2 />
-        {t.toolbar.addFiles}
+        <span className="max-[1080px]:hidden">{t.toolbar.addFiles}</span>
       </Button>
       <IconButton label={`${t.save.save} (Ctrl+S)`} disabled={empty} onClick={() => void save()} testId="save">
         <Save />
@@ -160,7 +209,7 @@ export function Toolbar() {
         <Trash2 />
       </IconButton>
       {imageFit && (
-        <div className="ml-1 flex items-center gap-0.5 rounded-md bg-neutral-100 p-0.5" role="group" aria-label={t.pages.imageFit}>
+        <div className="ml-1 flex items-center gap-0.5 rounded-md bg-neutral-100 max-[1000px]:hidden" role="group" aria-label={t.pages.imageFit}>
           <IconButton label={t.pages.fitA4} pressed={imageFit === "a4"} onClick={() => setFitOfTargets("a4")} testId="fit-a4">
             <RectangleVertical />
           </IconButton>
@@ -169,15 +218,14 @@ export function Toolbar() {
           </IconButton>
         </div>
       )}
-      <Divider />
-      <IconButton label={t.toolbar.toggleThumbnails} pressed={thumbnailsOpen} onClick={() => view().toggleThumbnails()}>
-        <PanelLeft />
-      </IconButton>
+      <div className="ml-auto" />
+      <NavButtons />
+      <PageNumberInput />
       <Divider />
       <IconButton label={t.toolbar.zoomOut} disabled={empty || scale <= MIN_SCALE} onClick={() => view().zoomStep(-1)} testId="zoom-out">
         <ZoomOut />
       </IconButton>
-      <span className="w-14 text-center text-sm tabular-nums" aria-label={t.toolbar.zoomLevel} data-testid="zoom-level">
+      <span className="w-12 shrink-0 text-center text-sm tabular-nums" aria-label={t.toolbar.zoomLevel} data-testid="zoom-level">
         {Math.round(scale * 100)}%
       </span>
       <IconButton label={t.toolbar.zoomIn} disabled={empty || scale >= MAX_SCALE} onClick={() => view().zoomStep(1)} testId="zoom-in">
@@ -193,17 +241,7 @@ export function Toolbar() {
       <IconButton label={`${t.find.open} (Ctrl+F)`} disabled={empty} onClick={openFind} testId="open-find">
         <Search />
       </IconButton>
-      <div className="ml-auto flex items-center gap-3 pr-2">
-        <PageNumberInput />
-        <Divider />
-        <IconButton label={t.help.open} onClick={() => useInfoDialogs.setState({ help: true })} testId="open-help">
-          <CircleHelp />
-        </IconButton>
-        <IconButton label={t.about.open} onClick={() => useInfoDialogs.setState({ about: true })} testId="open-about">
-          <Info />
-        </IconButton>
-        <LanguagePicker />
-      </div>
+      <MoreMenu />
     </header>
   );
 }

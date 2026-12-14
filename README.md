@@ -60,6 +60,8 @@ Delete those folders to remove everything the app has stored.
   and StrikeOut annotations
 - Follow the links of a PDF: table-of-contents and page links jump to their place; web and
   mail links open in your browser or mail program after you confirm the address
+- Go back to where you were after a link or a page number with **Alt+Left** (forward with
+  **Alt+Right**), the toolbar or the side buttons of the mouse
 - Text in Korean, English and Japanese, saved as FreeText annotations with embedded font
   subsets
 - A signature library (PNG/JPG) and signature placement; signatures are baked into the page.

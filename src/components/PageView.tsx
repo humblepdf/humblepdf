@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import type { Page } from "../bindings/Page";
 import { useDocumentStore } from "../state/documentStore";
 import type { SourceMeta } from "../state/model";
+import { setPlaceReader, useNavStore } from "../state/navStore";
 import { useViewStore } from "../state/viewStore";
 import { useStrings } from "../i18n";
 import { displayRotation, toScreen, toUser, viewportTransform } from "../coords";
@@ -331,22 +332,44 @@ export function PageView() {
     syncViewport();
   }, [layout, contentWidth, syncViewport]);
 
+  // The place on screen, for Back and Forward (M19): the point at the spot where a navigation
+  // request puts its target, in that page's user space, so zooming in between does not matter.
+  const readPlace = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return null;
+    const y = el.scrollTop + VIEW_PADDING / 2;
+    const i = pageAtY(layout, y);
+    const page = doc.pages[i];
+    if (!page) return null;
+    const left = (contentWidth - layout.widths[i]) / 2;
+    const t = viewportTransform(page.box, displayRotation(page.baseRotation, page.userRotation), scale);
+    return { pageId: page.id, at: toUser(t, { x: el.scrollLeft + VIEW_PADDING / 2 - left, y: y - layout.tops[i] }) };
+  }, [doc.pages, layout, contentWidth, scale]);
+  useEffect(() => {
+    setPlaceReader(readPlace);
+    return () => setPlaceReader(null);
+  }, [readPlace]);
+
   // Navigation requests (page input, thumbnails); applied before paint like zoom.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!goTo || !el || !layout.tops.length) return;
     const i = Math.min(Math.max(goTo.page, 0), layout.tops.length - 1);
     const page = doc.pages[i];
+    const from = goTo.kind === "jump" ? { place: readPlace(), top: el.scrollTop, left: el.scrollLeft } : null;
     if (goTo.at && page) {
       // A link destination (M17): that point at the top of the view, and in view across.
       const t = viewportTransform(page.box, displayRotation(page.baseRotation, page.userRotation), scale);
       const s = toScreen(t, goTo.at);
       const left = (contentWidth - layout.widths[i]) / 2;
       el.scrollTop = layout.tops[i] + s.y - VIEW_PADDING / 2;
-      if (left + s.x < el.scrollLeft || left + s.x > el.scrollLeft + el.clientWidth) el.scrollLeft = left + s.x - VIEW_PADDING / 2;
+      const outOfView = left + s.x < el.scrollLeft || left + s.x > el.scrollLeft + el.clientWidth;
+      if (goTo.kind === "restore" || outOfView) el.scrollLeft = left + s.x - VIEW_PADDING / 2;
     } else {
       el.scrollTop = layout.tops[i] - VIEW_PADDING / 2;
     }
+    // A jump that stayed where it was leaves nothing to go back to.
+    if (from?.place && (el.scrollTop !== from.top || el.scrollLeft !== from.left)) useNavStore.getState().record(from.place);
     syncViewport();
     // Only on a new request.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -37,6 +37,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { isDirty, useDocumentStore } from "./state/documentStore";
 import { baseName } from "./state/model";
 import { useViewStore } from "./state/viewStore";
+import { navigate } from "./state/navStore";
 import { usePasswordPrompt } from "./state/passwordPrompt";
 import { dictionary, errorMessage, strings, useLocaleStore } from "./i18n";
 import { toast } from "sonner";
@@ -123,6 +124,10 @@ function runShortcut(action: ShortcutAction): boolean {
       else search.prev();
       return true;
     }
+    case "goBack":
+      return navigate("back");
+    case "goForward":
+      return navigate("forward");
     case "help":
       useInfoDialogs.setState({ help: true });
       return true;
@@ -211,10 +216,30 @@ export default function App() {
       const action = shortcutFor(e);
       // Ctrl+P never prints the app's own screen (the WebView's default), even in a field.
       if (action === "print") e.preventDefault();
+      // Alt+Left and Alt+Right never leave the app's page (the WebView's own history).
+      if (action === "goBack" || action === "goForward") {
+        e.preventDefault();
+        // They mean nothing in a one-line field, and the page number keeps the focus after Enter.
+        const pageInput = (e.target as HTMLElement | null)?.closest?.("[data-testid=page-input]");
+        if (pageInput && !document.querySelector("[role=dialog], [role=alertdialog]")) {
+          runShortcut(action);
+          return;
+        }
+      }
       if (!action || shortcutsBlocked(e.target)) return;
       if (runShortcut(action)) e.preventDefault();
     };
     window.addEventListener("keydown", onKeyDown);
+
+    // The side buttons of the mouse: Back and Forward here, not in the WebView's history (M19).
+    const onSideButton = (e: MouseEvent) => {
+      if (e.button !== 3 && e.button !== 4) return;
+      e.preventDefault();
+      if (e.type !== "mouseup" || document.querySelector("[role=dialog], [role=alertdialog]")) return;
+      navigate(e.button === 3 ? "back" : "forward");
+    };
+    window.addEventListener("mousedown", onSideButton, true);
+    window.addEventListener("mouseup", onSideButton, true);
 
     // StrictMode runs effects twice; the startup hooks must run once.
     if (!started.current) {
@@ -266,6 +291,8 @@ export default function App() {
       unguard?.();
       unOpen?.();
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onSideButton, true);
+      window.removeEventListener("mouseup", onSideButton, true);
     };
   }, []);
 

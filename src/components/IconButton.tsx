@@ -17,7 +17,7 @@ export function IconButton(props: {
       <TooltipTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           // The chosen tool or mode has to stand out from its neighbours at a glance.
           className={props.pressed ? "bg-blue-100 text-blue-700 ring-1 ring-blue-400 ring-inset hover:bg-blue-100 hover:text-blue-700" : undefined}
           aria-label={props.label}
