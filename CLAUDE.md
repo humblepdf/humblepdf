@@ -29,6 +29,7 @@ src/            프런트엔드. 뷰어, 오버레이, 상태, UI
 assets/fonts/   번들 폰트. 프런트엔드와 core가 같은 파일을 쓴다
 tests/fixtures/ 합성 테스트 파일
 docs/           SPEC, DECISIONS, 마일스톤 보고서
+site/           GitHub Pages 소개 페이지(en, ko, ja). main 푸시 때 pages.yml이 배포
 out/            사람이 열어볼 샘플 출력 (git 제외)
 ```
 

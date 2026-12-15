@@ -1,5 +1,7 @@
 # HumblePDF
 
+**English** | [한국어](README.ko.md) | [日本語](README.ja.md)
+
 A humble little PDF tool: merge, sign, mark up. Fully offline.
 
 HumblePDF is an offline PDF editor for Windows 11. It merges PDFs and images into one document,
@@ -129,6 +131,7 @@ src/i18n/       UI strings (ko, en, ja)
 assets/fonts/   Bundled fonts (and the source of the Japanese subset)
 tests/          Fixtures, unit tests and end-to-end tests
 docs/           Specification, decision log and milestone reports (Korean)
+site/           Project website on GitHub Pages (English, Korean, Japanese)
 ```
 
 ## Contributing translations
