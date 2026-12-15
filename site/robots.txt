@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dschoi1228.github.io/humblepdf/sitemap.xml
+Sitemap: https://humblepdf.github.io/humblepdf/sitemap.xml

@@ -529,9 +529,10 @@
 ### D55. 소개 페이지와 번역 README
 
 - 결정
-  - `site/`의 정적 소개 페이지(영어 `/`, 한국어 `/ko/`, 일본어 `/ja/`)를 GitHub Pages(`https://dschoi1228.github.io/humblepdf/`)에 올린다. 배포는 `.github/workflows/pages.yml`이 main 푸시 때 한다. 스크린샷과 아이콘은 `docs/screenshot.png`, `src-tauri/icons/32x32.png`를 배포 때 복사해 사본을 두지 않는다.
+  - `site/`의 정적 소개 페이지(영어 `/`, 한국어 `/ko/`, 일본어 `/ja/`)를 GitHub Pages(`https://humblepdf.github.io/humblepdf/`)에 올린다. 배포는 `.github/workflows/pages.yml`이 main 푸시 때 한다. 스크린샷과 아이콘은 `docs/screenshot.png`, `src-tauri/icons/32x32.png`를 배포 때 복사해 사본을 두지 않는다.
   - 페이지는 HTML과 CSS뿐이다. 외부 글꼴, 스크립트, 분석 도구를 쓰지 않는다. 앱이 아니라 규칙 7(오프라인)의 대상은 아니지만 같은 방침을 따른다.
   - README는 영어가 원본이다. `README.ko.md`, `README.ja.md`는 사용자용 절(소개, 내려받기, 기능, 저장 위치)만 옮기고 개발자용 절은 영어 README로 연결한다.
+  - 저장소는 개인 계정에서 `humblepdf` 조직으로 옮긴다(`github.com/humblepdf/humblepdf`). 주소에 개인 아이디가 들어가지 않게 하려는 것이다(사용자 결정). 앱 식별자 `io.github.dschoi1228.humblepdf`는 바꾸지 않는다. 앱 데이터 폴더 이름이라 바꾸면 기존 사용자의 서명과 설정을 잃는다.
   - 새 액션(configure-pages, upload-pages-artifact, deploy-pages)은 MIT이며 다른 워크플로처럼 커밋 해시로 고정한다.
 - 이유: 공개 한 달 뒤에도 구글에서 이름으로 찾기 어려웠다. GitHub 저장소 주소는 Search Console에서 소유 확인을 할 수 없어 색인을 직접 요청할 수 없다. 한국어·일본어 검색어로 찾을 수 있는 문서도 없었다.
 - 재검토 조건: 별도 도메인을 쓰게 될 때, 기능이 바뀌어 세 README와 페이지를 함께 고치기 어려워질 때.

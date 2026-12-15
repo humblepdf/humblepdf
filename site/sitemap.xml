@@ -2,21 +2,21 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://dschoi1228.github.io/humblepdf/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dschoi1228.github.io/humblepdf/" />
-    <xhtml:link rel="alternate" hreflang="ko" href="https://dschoi1228.github.io/humblepdf/ko/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://dschoi1228.github.io/humblepdf/ja/" />
+    <loc>https://humblepdf.github.io/humblepdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humblepdf.github.io/humblepdf/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://humblepdf.github.io/humblepdf/ko/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://humblepdf.github.io/humblepdf/ja/" />
   </url>
   <url>
-    <loc>https://dschoi1228.github.io/humblepdf/ko/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dschoi1228.github.io/humblepdf/" />
-    <xhtml:link rel="alternate" hreflang="ko" href="https://dschoi1228.github.io/humblepdf/ko/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://dschoi1228.github.io/humblepdf/ja/" />
+    <loc>https://humblepdf.github.io/humblepdf/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humblepdf.github.io/humblepdf/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://humblepdf.github.io/humblepdf/ko/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://humblepdf.github.io/humblepdf/ja/" />
   </url>
   <url>
-    <loc>https://dschoi1228.github.io/humblepdf/ja/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dschoi1228.github.io/humblepdf/" />
-    <xhtml:link rel="alternate" hreflang="ko" href="https://dschoi1228.github.io/humblepdf/ko/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://dschoi1228.github.io/humblepdf/ja/" />
+    <loc>https://humblepdf.github.io/humblepdf/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humblepdf.github.io/humblepdf/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://humblepdf.github.io/humblepdf/ko/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://humblepdf.github.io/humblepdf/ja/" />
   </url>
 </urlset>
