@@ -257,6 +257,11 @@ export function PageView() {
   const sizes = useMemo(() => doc.pages.map(pageDisplaySize), [doc.pages]);
   const layout = useMemo(() => computeLayout(sizes, () => scale), [sizes, scale]);
   const contentWidth = Math.max(layout.maxWidth + 2 * VIEW_PADDING, vp.width);
+  // `clientWidth` is rounded, but at fractional display scales (e.g. 150%) the scrollbar is
+  // a fractional CSS width and the real viewport can be a fraction narrower. A content width
+  // of `clientWidth` then overflows by that fraction and shows a useless horizontal
+  // scrollbar. When the pages fit (fit-width included), size the content to the viewport.
+  const contentCssWidth = layout.maxWidth + 2 * VIEW_PADDING > vp.width + 1 ? contentWidth : "100%";
 
   // Track scroll position and size.
   /**
@@ -428,7 +433,7 @@ export function PageView() {
       data-testid="page-view"
       data-scale={scale}
     >
-      <div className="relative" style={{ height: layout.totalHeight, width: contentWidth }}>
+      <div className="relative" style={{ height: layout.totalHeight, width: contentCssWidth }}>
         {slots}
       </div>
     </div>
