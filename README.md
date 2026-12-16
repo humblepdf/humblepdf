@@ -29,9 +29,9 @@ you can check them.
 
 To make HumblePDF the default app for PDFs, right-click a PDF → **Open with → Choose another
 app**, pick HumblePDF and select **Always** (or use **Settings → Apps → Default apps**). Windows
-lets only you make that choice. While HumblePDF is running, double-clicking another PDF brings
-its window to the front: an empty window opens the file, otherwise HumblePDF asks whether to
-add it to the current document or open it in a new window.
+lets only you make that choice. While HumblePDF is running, double-clicking another PDF opens
+it in the empty window if there is one, otherwise in a new window. To merge it into the
+current document, use **Add files** or drag it onto the window.
 
 HumblePDF never connects to the internet. A web link in a PDF is handed to your browser
 only after you confirm its address. It keeps only small settings files in your user

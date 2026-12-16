@@ -99,14 +99,6 @@ export const ja: Strings = {
     missingGlyphs: (chars: string) => `同梱フォントにない文字があるため、空白として保存しました: ${chars}`,
   },
 
-  incoming: {
-    title: "ファイルを開く",
-    question: (n: number) => (n === 1 ? "このファイルをどのように開きますか？" : `${n}個のファイルをどのように開きますか？`),
-    add: "今の文書に追加",
-    newWindow: "新しいウィンドウで開く",
-    cancel: "キャンセル",
-  },
-
   links: {
     title: "リンクを開く",
     question: "次のアドレスを既定のブラウザーまたはメールソフトで開きます。アドレスが正しいか確認してください。",

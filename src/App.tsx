@@ -1,7 +1,6 @@
 // App shell: toolbar, thumbnail panel, page view, password dialog and error toasts.
 import { clearTextSelection, hasTextSelection } from "./viewer/textLayer";
 import { printDocument } from "./app/print";
-import { IncomingFilesDialog } from "./components/IncomingFilesDialog";
 import { LinkDialog } from "./components/LinkDialog";
 import { useEffect, useRef } from "react";
 import { addFiles, openIncoming, pickAndAddFiles } from "./app/actions";
@@ -312,7 +311,6 @@ export default function App() {
       <PasswordDialog />
       <SavingDialog />
       <UnsavedDialog />
-      <IncomingFilesDialog />
       <LinkDialog />
       <SignatureDialog />
       <HelpDialog />

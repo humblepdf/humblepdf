@@ -97,14 +97,6 @@ export const ko = {
     missingGlyphs: (chars: string) => `번들 폰트에 없는 글자가 있어 빈칸으로 저장했습니다: ${chars}`,
   },
 
-  incoming: {
-    title: "파일 열기",
-    question: (n: number) => (n === 1 ? "이 파일을 어떻게 열까요?" : `파일 ${n}개를 어떻게 열까요?`),
-    add: "지금 문서에 추가",
-    newWindow: "새 창에서 열기",
-    cancel: "취소",
-  },
-
   links: {
     title: "링크 열기",
     question: "다음 주소를 기본 브라우저나 메일 프로그램으로 엽니다. 주소가 맞는지 확인하세요.",

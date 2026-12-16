@@ -419,7 +419,8 @@
   - 압축은 `zlib`. Tauri 기본값인 LZMA 모듈은 CPL-1.0(링크 예외 있음)이라 허용 목록 밖이다. zlib 모듈과 NSIS 본체는 zlib/libpng 라이선스다. 설치 파일이 약 8.5MB로 LZMA보다 1.6MB 크다.
   - 연결 프로그램: Tauri의 `fileAssociations`를 쓰지 않는다. 그 매크로는 `HKCU\Software\Classes\.pdf`의 기본값을 바꿔, 사용자가 고르지 않은 PC에서는 기본 앱을 가져간다. 대신 설치 훅(`src-tauri/windows/hooks.nsh`)이 HKCU에 ProgID `HumblePDF.Document`, `.pdf\OpenWithProgids`, Capabilities와 `RegisteredApplications`를 써서 "연결 프로그램"과 설정 > 기본 앱에만 나오게 한다. 기본 앱은 사용자가 고른다(Windows 11 규칙). 제거할 때 지운다. 포터블 exe로 직접 고른 연결(`Classes\Applications\HumblePDF.exe`)은 건드리지 않는다.
   - 단일 인스턴스: 공식 플러그인 `tauri-plugin-single-instance`. 두 번째 실행은 인자(작업 폴더 기준으로 푼 경로)를 넘기고 끝난다. 셸은 마지막으로 포커스를 가진 창을 앞으로 가져와 `open-files` 이벤트를 그 창에만 보낸다.
-  - 받은 파일: 빈 창이면 연다(D42 규칙대로 파일 하나면 변경이 아니다). 쪽이 있으면 "지금 문서에 추가 / 새 창에서 열기 / 취소"를 묻는다(사용자 결정. 처음 SPEC의 "항상 추가"는 다른 문서를 보려던 경우에도 합쳐져 바꿨다).
+  - 받은 파일: 빈 창이면 연다(D42 규칙대로 파일 하나면 변경이 아니다). 쪽이 있으면 묻지 않고 새 창에서 연다. 한 번에 받은 파일은 새 창 하나에 함께 넣는다.
+    - 경과: 처음 SPEC은 "항상 추가"였는데, 다른 문서를 보려던 경우에도 합쳐져 "지금 문서에 추가 / 새 창에서 열기 / 취소"를 묻도록 바꿨다(사용자 결정). 써 보니 더블클릭할 때마다 묻는 것이 번거로웠다. Acrobat Reader, Edge, SumatraPDF, Foxit은 묻지 않고 새 탭에서 연다. HumblePDF에는 탭이 없어 새 창이 그에 해당한다(사용자 결정, v0.3 이후). 지금 문서에 합치기는 파일 추가와 끌어다 놓기로 한다.
   - 새 창: Tauri 명령 `open_window`가 `doc-N` 창을 만들고 그 창의 시작 파일을 넘긴다(`startup_files`가 호출한 창의 라벨로 찾는다). 권한(capabilities)은 `main`과 `doc-*`에 준다. 창 상태 플러그인은 `main`만 기억한다(새 창은 띄운 창 옆에 열린다).
 - 의존성 추가
   - `tauri-plugin-single-instance` 2.5.5 (MIT OR Apache-2.0)
