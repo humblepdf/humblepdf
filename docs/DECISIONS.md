@@ -540,7 +540,7 @@
 
 ### D56. 코드 서명 (SignPath Foundation 신청)
 
-- 상태: 신청 준비. 승인되면 릴리스 워크플로에 서명 단계를 넣고 이 절과 `CODE_SIGNING_POLICY.md`의 상태를 고친다.
+- 상태: 2026-12-17 신청했다(심사 대기). 승인되면 릴리스 워크플로에 서명 단계를 넣고 이 절과 `CODE_SIGNING_POLICY.md`의 상태를 고친다.
 - 결정
   - 내려받은 exe와 설치 파일의 SmartScreen 경고를 줄이려고 SignPath Foundation의 오픈소스 무료 코드 서명을 신청한다(사용자 결정). 인증서는 SignPath Foundation 이름으로 나오며, 서명 주체도 그 이름으로 표시된다.
   - 서명 대상은 릴리스 워크플로가 `v*` 태그에서 만든 `HumblePDF.exe`와 설치 파일뿐이다. 릴리스마다 승인자가 직접 승인한다.
