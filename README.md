@@ -27,6 +27,10 @@ Windows 11 already includes WebView2, so nothing else is downloaded. Windows may
 **More info → Run anyway** if you trust the download. Each release lists the SHA-256 hashes so
 you can check them.
 
+**Code signing policy:** we have applied for free code signing provided by
+[SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Releases up to 0.7.0 are unsigned. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
 To make HumblePDF the default app for PDFs, right-click a PDF → **Open with → Choose another
 app**, pick HumblePDF and select **Always** (or use **Settings → Apps → Default apps**). Windows
 lets only you make that choice. While HumblePDF is running, double-clicking another PDF opens

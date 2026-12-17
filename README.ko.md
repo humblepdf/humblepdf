@@ -27,6 +27,11 @@ Windows 11에는 WebView2가 이미 들어 있어서 따로 받을 것이 없습
 파일이라 **"Windows의 PC 보호"**(SmartScreen) 창이 뜰 수 있습니다. 믿을 수 있는 파일이라면
 **추가 정보 → 실행**을 누르세요. 릴리스마다 SHA-256 해시를 적어 두었으니 확인할 수 있습니다.
 
+**코드 서명 정책(Code signing policy):** [SignPath.io](https://about.signpath.io)가 제공하고
+[SignPath Foundation](https://signpath.org)이 인증서를 발급하는 무료 코드 서명을 신청했습니다.
+0.7.0까지의 릴리스는 서명하지 않았습니다. 자세한 내용은
+[CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)(영어)를 보세요.
+
 PDF를 열 기본 앱으로 정하려면 PDF를 오른쪽 클릭 → **연결 프로그램 → 다른 앱 선택**에서
 HumblePDF를 고르고 **항상**을 누르세요(**설정 → 앱 → 기본 앱**에서도 됩니다). HumblePDF가
 켜져 있을 때 다른 PDF를 두 번 클릭하면 빈 창이면 그 창에서, 아니면 새 창에서 엽니다. 지금
