@@ -3,6 +3,7 @@ import type { Strings } from "./types";
 
 export const en: Strings = {
   appTitle: "HumblePDF",
+  titleMoreFiles: (name, more) => `${name} and ${more} more`,
   fileFilterName: "PDFs and images",
 
   toolbar: {

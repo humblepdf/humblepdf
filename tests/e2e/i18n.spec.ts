@@ -58,7 +58,8 @@ test.describe("switching the language", () => {
     await expect(thumbs.first()).toHaveText("1 ページ");
     await expect(page.getByTestId("undo")).toHaveAttribute("aria-label", "元に戻す (Ctrl+Z)");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-    await expect(page).toHaveTitle("HumblePDF");
+    // The window title names the document (D57), still with the unsaved-changes mark.
+    await expect(page).toHaveTitle("*mixed_sizes.pdf - HumblePDF");
     // The document and its history are untouched by the language change.
     expect(await page.evaluate(() => window.__viewer!.dirty())).toBe(true);
     await expect(page.getByTestId("undo")).toBeEnabled();

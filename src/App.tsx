@@ -44,6 +44,7 @@ import "./viewer/testHooks";
 import { FindBar } from "./components/FindBar";
 import { openFind } from "./app/findActions";
 import { useSearchStore } from "./search/searchStore";
+import { windowTitle } from "./app/windowTitle";
 
 /** Resolves when the first page of the document has been drawn. */
 /** Longest wait before the window is shown while startup files are still opening. */
@@ -176,12 +177,16 @@ export default function App() {
   const thumbnailsOpen = useViewStore((s) => s.thumbnailsOpen);
   const started = useRef(false);
   const locale = useLocaleStore((s) => s.locale);
+  // The window title names the document (D57) in the UI language (D27).
+  const title = useDocumentStore((s) => windowTitle(s, dictionary(locale)));
 
-  // The window title and the document language follow the UI language (D27).
   useEffect(() => {
     document.documentElement.lang = locale;
-    void backend.setTitle(dictionary(locale).appTitle).catch(() => {});
   }, [locale]);
+
+  useEffect(() => {
+    void backend.setTitle(title).catch(() => {});
+  }, [title]);
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;

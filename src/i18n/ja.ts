@@ -4,6 +4,7 @@ import type { Strings } from "./types";
 
 export const ja: Strings = {
   appTitle: "HumblePDF",
+  titleMoreFiles: (name, more) => `${name} 他${more}件`,
   fileFilterName: "PDF と画像",
 
   toolbar: {

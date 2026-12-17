@@ -2,6 +2,8 @@
 // it exactly (type check and src/i18n/i18n.test.ts). See CLAUDE.md, D14, D27.
 export const ko = {
   appTitle: "HumblePDF",
+  /** Window title of a document made from several files (D57): "a.pdf 외 2개". */
+  titleMoreFiles: (name: string, more: number) => `${name} 외 ${more}개`,
   fileFilterName: "PDF와 이미지",
 
   toolbar: {
