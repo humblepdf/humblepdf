@@ -54,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "${{ github.ref_name }}"
-          gh release create $tag --draft --title "HumblePDF $tag" --notes "Windows 11 installer (per-user, no admin rights) and portable exe. Not code-signed: Windows SmartScreen may warn on first run (More info → Run anyway). Check the SHA-256 files. Code signing policy: https://github.com/humblepdf/humblepdf/blob/main/CODE_SIGNING_POLICY.md" (Get-ChildItem dist-release).FullName
+          gh release create $tag --draft --title "HumblePDF $tag" --notes "Windows 11 installer (per-user, no admin rights) and portable exe. Not code-signed: Windows SmartScreen may warn on first run (More info → Run anyway). Check the SHA-256 files." (Get-ChildItem dist-release).FullName
 
       - name: Upload the files (manual run)
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}

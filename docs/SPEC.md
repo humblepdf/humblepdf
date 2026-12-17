@@ -568,5 +568,4 @@ v0.2.0 공개 뒤의 범위다. 마일스톤은 하나씩 정해 이 절에 더�
   - 릴리스: `v*` 태그로 exe·해시·라이선스·고지를 담은 초안 릴리스를 만든다(`.github/workflows/release.yml`). 공개는 사람이 한다.
   - 사람 확인과 릴리스 절차: `docs/RELEASE_CHECKLIST.md`.
 - 설치 프로그램과 연결 프로그램 등록(M11에서 갖춤). 포터블 exe도 계속 배포한다.
-- 코드 서명: SignPath Foundation의 오픈소스 무료 서명을 신청한다(DECISIONS D56, 정책은 `CODE_SIGNING_POLICY.md`). 승인 전까지 exe와 설치 파일은 서명하지 않아 Windows SmartScreen 경고가 뜬다.
-- 후순위: 자동 업데이트.
+- 후순위: 코드 서명(서명이 없는 exe와 설치 파일은 Windows SmartScreen 경고가 뜬다. SignPath Foundation 무료 서명은 2026-12-17 신청했으나 거절됐다. DECISIONS D56), 자동 업데이트.

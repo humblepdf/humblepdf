@@ -28,11 +28,6 @@ Windows 11 には WebView2 が入っているので、ほかに何もダウン�
 信頼できる場合は **詳細情報 → 実行** を押してください。各リリースに SHA-256 ハッシュを載せて
 います。
 
-**コード署名ポリシー（Code signing policy）：** [SignPath.io](https://about.signpath.io) が提供し
-[SignPath Foundation](https://signpath.org) が証明書を発行する無料のコード署名を申請しました。
-0.7.0 までのリリースは署名していません。詳しくは
-[CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)（英語）をご覧ください。
-
 PDF の既定のアプリにするには、PDF を右クリック → **プログラムから開く → 別のアプリを選択** で
 HumblePDF を選び、**常に** を押してください（**設定 → アプリ → 既定のアプリ** でもできます）。
 HumblePDF の起動中にほかの PDF をダブルクリックすると、空のウィンドウがあればそこで、なければ新しい
