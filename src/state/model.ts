@@ -155,8 +155,11 @@ export function compareFileNames(a: string, b: string): number {
   return a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
 }
 
-/** File name of a path or URL (both separators). */
+/**
+ * File name of a path (both separators), as it is: a Windows name may contain `%`, so it is
+ * never URL-decoded ("100%.pdf" stays as it is and does not throw).
+ */
 export function baseName(path: string): string {
   const parts = path.split(/[\\/]/);
-  return decodeURIComponent(parts[parts.length - 1] || path);
+  return parts[parts.length - 1] || path;
 }

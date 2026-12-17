@@ -63,7 +63,11 @@ describe("file names", () => {
   });
   it("takes the last path segment", () => {
     expect(baseName("C:\\폴더 이름\\계약서.pdf")).toBe("계약서.pdf");
-    expect(baseName("/__fixtures/a%20b.pdf")).toBe("a b.pdf");
+    expect(baseName("/__fixtures/a.pdf")).toBe("a.pdf");
+  });
+  it("keeps a percent sign in a file name", () => {
+    expect(baseName("C:\\자료\\100% 확인.pdf")).toBe("100% 확인.pdf");
+    expect(baseName("D:\\a%20b.pdf")).toBe("a%20b.pdf");
   });
 });
 
