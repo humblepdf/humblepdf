@@ -403,7 +403,18 @@ test("one copy, then Ctrl+V on each page in view, without clearing the selection
   expect(await signatures(page, 0)).toHaveLength(1);
   expect(await depth(page)).toBe(base + 3);
 
+  // A second paste on the same page steps aside instead of hiding under the first.
+  await page.keyboard.press("Control+v");
+  const [first, second] = await signatures(page, 3);
+  const a = await client(page, 3, center(first));
+  const b = await client(page, 3, center(second));
+  const scale = await page.evaluate(() => window.__viewer!.view().scale);
+  expect(b.x - a.x).toBeCloseTo(10 * scale, 1);
+  expect(b.y - a.y).toBeCloseTo(10 * scale, 1);
+
   // Each paste is its own Undo step.
+  await page.keyboard.press("Control+z");
+  expect(await signatures(page, 3)).toEqual([first]);
   await page.keyboard.press("Control+z");
   expect(await signatures(page, 3)).toHaveLength(0);
   expect(await signatures(page, 2)).toHaveLength(1);

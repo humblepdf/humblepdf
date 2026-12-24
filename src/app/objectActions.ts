@@ -84,7 +84,7 @@ export function copySelectedObject(): boolean {
   const sel = selectedObject();
   if (!sel) return false;
   const page = useDocumentStore.getState().doc.pages.find((p) => p.id === sel.pageId)!;
-  useEditorStore.getState().setClipboard({ copied: copyOf(page, sel.object), pastes: 0 });
+  useEditorStore.getState().setClipboard(copyOf(page, sel.object));
   return true;
 }
 
@@ -122,12 +122,9 @@ function pastePage(): Page | undefined {
  */
 export function pasteObject(target = pastePage()): boolean {
   const editor = useEditorStore.getState();
-  const clip = editor.clipboard;
-  if (!clip || !target) return false;
-  const pastes = target.id === clip.copied.pageId ? clip.pastes + 1 : 1;
-  const object = pasted(clip.copied, target, pastes, crypto.randomUUID());
+  if (!editor.clipboard || !target) return false;
+  const object = pasted(editor.clipboard, target, crypto.randomUUID());
   useDocumentStore.getState().apply((d) => addObject(d, target.id, object));
-  editor.setClipboard({ ...clip, pastes: target.id === clip.copied.pageId ? pastes : clip.pastes });
   if (editor.tool !== "select") editor.setTool("select");
   editor.select({ pageId: target.id, objectId: object.id });
   return true;

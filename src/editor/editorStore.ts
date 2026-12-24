@@ -23,15 +23,15 @@ type EditorState = {
   /** True while a pointer drag on an object layer is in progress. */
   dragging: boolean;
   editing: TextEditing | null;
-  /** The copied object (in-app clipboard, session only) and how often it was pasted. */
-  clipboard: { copied: Copied; pastes: number } | null;
+  /** The copied object (in-app clipboard, session only). */
+  clipboard: Copied | null;
 
   setTool: (tool: Tool) => void;
   select: (sel: SelectedObject | null) => void;
   setToolProps: <T extends DrawTool>(tool: T, patch: Partial<ToolProps[T]>) => void;
   setDragging: (dragging: boolean) => void;
   setEditing: (editing: TextEditing | null) => void;
-  setClipboard: (clipboard: { copied: Copied; pastes: number } | null) => void;
+  setClipboard: (clipboard: Copied | null) => void;
 };
 
 const currentPageId = () => useDocumentStore.getState().doc.pages[useViewStore.getState().currentPage]?.id ?? null;
