@@ -352,3 +352,99 @@ test("a saved signature is page content, not an annotation", async ({ page }) =>
   expect(w_.external).toEqual([]);
   expect(w_.consoleProblems).toEqual([]);
 });
+
+const viewed = (page: Page) => page.evaluate(() => window.__viewer!.view().currentPage);
+const selected = (page: Page) => page.evaluate(() => window.__viewer!.editor().selected);
+const depth = (page: Page) => page.evaluate(() => window.__viewer!.undoDepth());
+const center = (s: Sig): Point => ({ x: (s.rect.x0 + s.rect.x1) / 2, y: (s.rect.y0 + s.rect.y1) / 2 });
+
+/** Places a signature with its center at `at`, then selects it with the selection tool. */
+async function placeAndSelect(page: Page, index: number, at: Point): Promise<Sig> {
+  await page.keyboard.press("KeyS");
+  await click(page, index, at);
+  await page.keyboard.press("Escape");
+  const s = (await signatures(page, index)).at(-1)!;
+  await click(page, index, center(s));
+  expect((await selected(page))?.objectId).toBe(s.id);
+  return s;
+}
+
+/** Scrolls the page view so that `share` of the page's height is above the top of the view. */
+async function scrollPast(page: Page, index: number, share: number) {
+  await page.evaluate(
+    ([i, k]) => {
+      const view = document.querySelector<HTMLElement>("[data-testid=page-view]")!;
+      const el = document.querySelector<HTMLElement>(`[data-testid=page][data-page-index="${i}"]`)!;
+      view.scrollTop += el.getBoundingClientRect().top - view.getBoundingClientRect().top + el.offsetHeight * k;
+    },
+    [index, share] as const,
+  );
+  await waitForIdle(page);
+}
+
+test("one copy, then Ctrl+V on each page in view, without clearing the selection (D58)", async ({ page }) => {
+  const w_ = watch(page);
+  await open(page, ["rotated.pdf"]);
+  const pages = (await model(page)).pages;
+  expect(pages.length).toBeGreaterThanOrEqual(4);
+  await placeAndSelect(page, 0, { x: pages[0].box.x0 + 400, y: pages[0].box.y0 + 150 });
+  await page.keyboard.press("Control+c");
+  const base = await depth(page);
+
+  for (const index of [1, 2, 3]) {
+    await showPage(page, index);
+    await page.keyboard.press("Control+v");
+    const added = await signatures(page, index);
+    expect(added, `page ${index + 1}`).toHaveLength(1);
+    // Upright on screen, and the new one is selected.
+    expect(added[0].rotation).toBe((pages[index].baseRotation + pages[index].userRotation) % 360);
+    expect(await selected(page)).toEqual({ pageId: pages[index].id, objectId: added[0].id });
+  }
+  expect(await signatures(page, 0)).toHaveLength(1);
+  expect(await depth(page)).toBe(base + 3);
+
+  // Each paste is its own Undo step.
+  await page.keyboard.press("Control+z");
+  expect(await signatures(page, 3)).toHaveLength(0);
+  expect(await signatures(page, 2)).toHaveLength(1);
+  expect(w_.external).toEqual([]);
+  expect(w_.consoleProblems).toEqual([]);
+});
+
+test("pasting with parts of two pages in view (D58)", async ({ page }) => {
+  await open(page, ["pages_300.pdf"]);
+  const box = (await model(page)).pages[0].box;
+  const x = (box.x0 + box.x1) / 2;
+  const H = box.y1 - box.y0;
+
+  // The bottom of page 1 with its signature is still in view, but page 2 is the current page.
+  await placeAndSelect(page, 0, { x, y: box.y0 + H * 0.1 });
+  await page.keyboard.press("Control+c");
+  await scrollPast(page, 0, 0.8);
+  expect(await viewed(page)).toBe(1);
+  await expect(page.getByTestId("selection")).toBeInViewport();
+  await page.keyboard.press("Control+v");
+  expect(await signatures(page, 0)).toHaveLength(1);
+  expect(await signatures(page, 1)).toHaveLength(1);
+
+  // Selecting the one on page 1 there and pasting right away puts the copy next to it.
+  await click(page, 0, center((await signatures(page, 0))[0]));
+  expect(await viewed(page)).toBe(1);
+  await page.keyboard.press("Control+c");
+  await page.keyboard.press("Control+v");
+  expect(await signatures(page, 0)).toHaveLength(2);
+  expect(await signatures(page, 1)).toHaveLength(1);
+
+  // Once it has left the view, the paste goes to page 2, the current page all along.
+  await scrollPast(page, 1, 0);
+  expect(await viewed(page)).toBe(1);
+  await page.keyboard.press("Control+v");
+  expect(await signatures(page, 0)).toHaveLength(2);
+  expect(await signatures(page, 1)).toHaveLength(2);
+
+  // Ctrl+D stays with the selected object, wherever the view is.
+  await showPage(page, 4);
+  await page.keyboard.press("Control+d");
+  expect(await signatures(page, 1)).toHaveLength(3);
+  expect(await signatures(page, 4)).toHaveLength(0);
+});

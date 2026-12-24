@@ -6,6 +6,7 @@ import type { Rotation } from "../bindings/Rotation";
 import { findObject } from "../state/objects";
 import type { Copied } from "./clipboard";
 import { useDocumentStore } from "../state/documentStore";
+import { useViewStore } from "../state/viewStore";
 import { DEFAULT_PROPS, type DrawTool, type Tool, type ToolProps } from "./tools";
 
 export type SelectedObject = { pageId: string; objectId: string };
@@ -16,6 +17,8 @@ export type TextEditing = { pageId: string; objectId: string | null; origin: Poi
 type EditorState = {
   tool: Tool;
   selected: SelectedObject | null;
+  /** The page that was the current one when the object was selected (D58). */
+  selectedWhileOn: string | null;
   props: ToolProps;
   /** True while a pointer drag on an object layer is in progress. */
   dragging: boolean;
@@ -31,16 +34,19 @@ type EditorState = {
   setClipboard: (clipboard: { copied: Copied; pastes: number } | null) => void;
 };
 
+const currentPageId = () => useDocumentStore.getState().doc.pages[useViewStore.getState().currentPage]?.id ?? null;
+
 export const useEditorStore = create<EditorState>((set) => ({
   tool: "select",
   selected: null,
+  selectedWhileOn: null,
   props: DEFAULT_PROPS,
   dragging: false,
   editing: null,
   clipboard: null,
   // Picking a draw tool drops the object selection; the selection tool keeps it.
   setTool: (tool) => set((s) => ({ tool, selected: tool === "select" ? s.selected : null })),
-  select: (selected) => set({ selected }),
+  select: (selected) => set({ selected, selectedWhileOn: selected && currentPageId() }),
   setToolProps: (tool, patch) => set((s) => ({ props: { ...s.props, [tool]: { ...s.props[tool], ...patch } } })),
   setDragging: (dragging) => set({ dragging }),
   setEditing: (editing) => set({ editing }),

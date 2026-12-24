@@ -1,4 +1,5 @@
 // Object commands used by the edit bar, the object layer and keyboard shortcuts (SPEC 6.4).
+import type { Page } from "../bindings/Page";
 import type { PageObject } from "../bindings/PageObject";
 import type { Point } from "../bindings/Point";
 import type { Rect } from "../bindings/Rect";
@@ -87,18 +88,42 @@ export function copySelectedObject(): boolean {
   return true;
 }
 
+/** Whether any part of the selected object is inside the page view on screen. */
+function selectionInView(): boolean {
+  const view = document.querySelector("[data-testid=page-view]")?.getBoundingClientRect();
+  // The outline and the handles; the svg itself is as large as the page.
+  const marks = document.querySelectorAll("[data-testid=selection] > *");
+  return (
+    !!view &&
+    [...marks].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.right > view.left && r.left < view.right && r.bottom > view.top && r.top < view.bottom;
+    })
+  );
+}
+
 /**
- * Pastes the copied object onto the current page (or the page of the selected object) as
- * one Undo step and selects it. False when the clipboard is empty.
+ * The page a paste goes to: the current page (D58). Several pages can be in view at once, so
+ * the page of the selected object goes first while the view has not moved on from it: the
+ * object is still in view and the current page is the one it was selected on.
  */
-export function pasteObject(): boolean {
+function pastePage(): Page | undefined {
+  const { pages } = useDocumentStore.getState().doc;
+  const { selected, selectedWhileOn } = useEditorStore.getState();
+  const current = pages[useViewStore.getState().currentPage];
+  const own = selected ? pages.find((p) => p.id === selected.pageId) : undefined;
+  if (!own || !current || own === current) return current ?? own;
+  return selectedWhileOn === current.id && selectionInView() ? own : current;
+}
+
+/**
+ * Pastes the copied object onto `target` as one Undo step and selects it. False when the
+ * clipboard is empty.
+ */
+export function pasteObject(target = pastePage()): boolean {
   const editor = useEditorStore.getState();
   const clip = editor.clipboard;
-  if (!clip) return false;
-  const { doc } = useDocumentStore.getState();
-  const selPage = editor.selected?.pageId;
-  const target = (selPage && doc.pages.find((p) => p.id === selPage)) || doc.pages[useViewStore.getState().currentPage];
-  if (!target) return false;
+  if (!clip || !target) return false;
   const pastes = target.id === clip.copied.pageId ? clip.pastes + 1 : 1;
   const object = pasted(clip.copied, target, pastes, crypto.randomUUID());
   useDocumentStore.getState().apply((d) => addObject(d, target.id, object));
@@ -137,5 +162,6 @@ export function highlightTextSelection(type: TextMarkupTool = "highlight"): bool
 
 /** Ctrl+D: a copy of the selected object next to it. False when nothing is selected. */
 export function duplicateSelectedObject(): boolean {
-  return copySelectedObject() && pasteObject();
+  const sel = selectedObject();
+  return copySelectedObject() && pasteObject(useDocumentStore.getState().doc.pages.find((p) => p.id === sel?.pageId));
 }

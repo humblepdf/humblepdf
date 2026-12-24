@@ -105,6 +105,28 @@ describe("copy, paste and duplicate commands", () => {
     expect(objects(1)).toHaveLength(1);
     expect(objects(1)[0]).toMatchObject({ rect: { x0: 100, y0: 100 } });
   });
+  it("paste goes to the current page after moving on from the selected object (D58)", () => {
+    useEditorStore.getState().select({ pageId: "p1", objectId: "r" });
+    copySelectedObject();
+    useViewStore.setState({ currentPage: 1 });
+    expect(pasteObject()).toBe(true);
+    expect(objects(0)).toHaveLength(1);
+    expect(objects(1)).toHaveLength(1);
+    expect(useEditorStore.getState().selected).toEqual({ pageId: "p2", objectId: objects(1)[0].id });
+    // Back on page 1 with the new one still selected on page 2: page 1 again.
+    useViewStore.setState({ currentPage: 0 });
+    pasteObject();
+    expect(objects(0)).toHaveLength(2);
+    expect(objects(1)).toHaveLength(1);
+    expect(past()).toBe(2);
+  });
+  it("duplicate stays on the page of the selected object (D58)", () => {
+    useEditorStore.getState().select({ pageId: "p1", objectId: "r" });
+    useViewStore.setState({ currentPage: 1 });
+    expect(duplicateSelectedObject()).toBe(true);
+    expect(objects(0)).toHaveLength(2);
+    expect(objects(1)).toHaveLength(0);
+  });
   it("duplicate copies and pastes at once", () => {
     useEditorStore.getState().select({ pageId: "p1", objectId: "r" });
     expect(duplicateSelectedObject()).toBe(true);
