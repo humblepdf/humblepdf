@@ -271,43 +271,6 @@ pub fn hex_string(codes: &[u8]) -> Object {
     Object::String(codes.to_vec(), lopdf::StringFormat::Hexadecimal)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn encodes_korean_and_reports_missing() {
-        let mut b = FontSubsetBuilder::bundled().unwrap();
-        let e = b.encode("한글 ABC");
-        assert_eq!(e.codes.len(), 6 * 2);
-        assert!(e.advance > 0.0);
-        assert!(b.missing_chars().is_empty());
-        // Phags-pa letter: not in Pretendard.
-        b.encode("\u{A840}");
-        assert_eq!(
-            b.missing_chars().iter().copied().collect::<Vec<_>>(),
-            vec!['\u{A840}']
-        );
-    }
-
-    #[test]
-    fn writes_small_subset() {
-        let mut b = FontSubsetBuilder::bundled().unwrap();
-        b.encode("가나다라마바사아자차카타파하 테스트 문장입니다");
-        let mut doc = Document::with_version("1.7");
-        let id = b.write(&mut doc).unwrap();
-        let font = doc.get_dictionary(id).unwrap();
-        assert_eq!(font.get(b"Subtype").unwrap().as_name().unwrap(), b"Type0");
-        let mut bytes = Vec::new();
-        doc.save_to(&mut bytes).unwrap();
-        assert!(
-            bytes.len() < 100_000,
-            "subset document is {} bytes",
-            bytes.len()
-        );
-    }
-}
-
 /// Characters drawn with one font of a [`FontSet`].
 #[derive(Debug, Clone)]
 pub struct TextRun {
@@ -392,5 +355,42 @@ impl FontSet {
             }
         }
         Ok(ids)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_korean_and_reports_missing() {
+        let mut b = FontSubsetBuilder::bundled().unwrap();
+        let e = b.encode("한글 ABC");
+        assert_eq!(e.codes.len(), 6 * 2);
+        assert!(e.advance > 0.0);
+        assert!(b.missing_chars().is_empty());
+        // Phags-pa letter: not in Pretendard.
+        b.encode("\u{A840}");
+        assert_eq!(
+            b.missing_chars().iter().copied().collect::<Vec<_>>(),
+            vec!['\u{A840}']
+        );
+    }
+
+    #[test]
+    fn writes_small_subset() {
+        let mut b = FontSubsetBuilder::bundled().unwrap();
+        b.encode("가나다라마바사아자차카타파하 테스트 문장입니다");
+        let mut doc = Document::with_version("1.7");
+        let id = b.write(&mut doc).unwrap();
+        let font = doc.get_dictionary(id).unwrap();
+        assert_eq!(font.get(b"Subtype").unwrap().as_name().unwrap(), b"Type0");
+        let mut bytes = Vec::new();
+        doc.save_to(&mut bytes).unwrap();
+        assert!(
+            bytes.len() < 100_000,
+            "subset document is {} bytes",
+            bytes.len()
+        );
     }
 }
